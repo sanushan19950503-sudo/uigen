@@ -28,7 +28,7 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
       <div className="space-y-6 max-w-4xl mx-auto w-full">
         {messages.map((message) => (
           <div
-            key={message.id || message.content}
+            key={message.id}
             className={cn(
               "flex gap-4",
               message.role === "user" ? "justify-end" : "justify-start"
@@ -128,9 +128,27 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
                     </>
                   ) : message.content ? (
                     message.role === "user" ? (
-                      <span className="whitespace-pre-wrap">{message.content}</span>
+                      Array.isArray(message.content) ? (
+                        // Multimodal content without parts (e.g. during optimistic render)
+                        <div className="flex flex-col gap-2">
+                          {(message.content as any[]).map((item, i) =>
+                            item.type === "image" ? (
+                              <img
+                                key={i}
+                                src={`data:${item.mimeType ?? "image/png"};base64,${item.image}`}
+                                alt="Uploaded wireframe"
+                                className="max-w-full rounded-lg border border-white/20 shadow-sm max-h-64 object-contain"
+                              />
+                            ) : item.type === "text" ? (
+                              <span key={i} className="whitespace-pre-wrap">{item.text}</span>
+                            ) : null
+                          )}
+                        </div>
+                      ) : (
+                        <span className="whitespace-pre-wrap">{message.content}</span>
+                      )
                     ) : (
-                      <MarkdownRenderer content={message.content} className="prose-sm" />
+                      <MarkdownRenderer content={typeof message.content === "string" ? message.content : ""} className="prose-sm" />
                     )
                   ) : isLoading &&
                     message.role === "assistant" &&
