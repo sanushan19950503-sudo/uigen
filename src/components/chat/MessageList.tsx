@@ -56,6 +56,20 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
                   {message.parts ? (
                     <>
                       {message.parts.map((part, partIndex) => {
+                        // Handle image parts (multimodal messages)
+                        if ((part as any).type === "image") {
+                          const imgPart = part as any;
+                          return (
+                            <div key={partIndex} className="mt-2">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={`data:${imgPart.mimeType ?? "image/png"};base64,${imgPart.image}`}
+                                alt="Uploaded wireframe"
+                                className="max-w-full rounded-lg border border-white/20 shadow-sm max-h-64 object-contain"
+                              />
+                            </div>
+                          );
+                        }
                         switch (part.type) {
                           case "text":
                             return message.role === "user" ? (
